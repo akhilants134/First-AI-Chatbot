@@ -1,27 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Chatbot</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <div class="chat-container">
-        <header>
-            <h1>AI Chatbot</h1>
-        </header>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Diff2PR | Git Diff to PR Description</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <main class="app-shell">
+            <section class="hero">
+                <p class="badge">Challenge #8 Product</p>
+                <h1>Write PR descriptions from raw git diff in one click.</h1>
+                <p>
+                    Paste your diff, add optional context, and get a reviewer-friendly PR
+                    description with summary, why, review checklist, and testing notes.
+                </p>
+            </section>
 
-        <div id="chatDisplay" class="chat-display">
-            <!-- Messages will appear here -->
-        </div>
+            <section class="panel">
+                <label for="diffInput">Git Diff</label>
+                <textarea
+                    id="diffInput"
+                    placeholder="Paste git diff output here..."
+                ></textarea>
 
-        <div class="input-area">
-            <input type="text" id="messageInput" placeholder="Type your message here..." autocomplete="off">
-            <button id="sendBtn">Send</button>
-        </div>
-    </div>
+                <label for="contextInput">Extra Context (optional)</label>
+                <textarea
+                    id="contextInput"
+                    placeholder="Example: This change fixes flaky auth tests in CI."
+                ></textarea>
 
-    <script src="script.js"></script>
-</body>
+                <div class="actions">
+                    <button id="generateBtn">Generate PR Description</button>
+                    <button id="clearBtn" class="secondary">Clear</button>
+                </div>
+
+                <p id="statusText" class="status" aria-live="polite"></p>
+            </section>
+
+            <section class="output-panel">
+                <div class="output-header">
+                    <h2>Generated PR Description</h2>
+                    <button id="copyBtn" class="secondary">Copy</button>
+                </div>
+                <pre id="outputText">Your generated PR description appears here.</pre>
+            </section>
+        </main>
+
+        <script src="script.js"></script>
+    </body>
 </html>

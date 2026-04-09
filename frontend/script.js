@@ -1,73 +1,84 @@
-// Conversation history (full context)
-const messages = [];
-const CHAT_API_URL = window.__CHAT_API_URL__ || "http://localhost:3000/chat";
+const API_URL =
+  window.__PR_API_URL__ ||
+  (window.location.protocol === "file:"
+    ? "http://localhost:3000/generate-pr-description"
+    : `${window.location.origin}/generate-pr-description`);
 
-const chatDisplay = document.getElementById("chatDisplay");
-const messageInput = document.getElementById("messageInput");
-const sendBtn = document.getElementById("sendBtn");
+const diffInput = document.getElementById("diffInput");
+const contextInput = document.getElementById("contextInput");
+const generateBtn = document.getElementById("generateBtn");
+const clearBtn = document.getElementById("clearBtn");
+const copyBtn = document.getElementById("copyBtn");
+const outputText = document.getElementById("outputText");
+const statusText = document.getElementById("statusText");
 
-/**
- * Render a message bubble in the chat display
- */
-function renderMessage(role, content) {
-  const messageDiv = document.createElement("div");
-  messageDiv.classList.add("message", role);
-  messageDiv.textContent = content;
-  chatDisplay.appendChild(messageDiv);
-
-  // Auto-scroll to bottom
-  chatDisplay.scrollTop = chatDisplay.scrollHeight;
+function setStatus(message, isError = false) {
+  statusText.textContent = message;
+  statusText.classList.toggle("error", isError);
 }
 
-/**
- * Handle sending the message
- */
-async function sendMessage() {
-  const text = messageInput.value.trim();
-  if (!text) return;
+async function generateDescription() {
+  const diff = diffInput.value.trim();
+  const context = contextInput.value.trim();
 
-  // 1. Add user message to state
-  messages.push({ role: "user", content: text });
+  if (!diff) {
+    setStatus("Please paste a git diff before generating.", true);
+    diffInput.focus();
+    return;
+  }
 
-  // 2. Render user bubble
-  renderMessage("user", text);
-
-  // 3. Clear input
-  messageInput.value = "";
-
-  sendBtn.disabled = true;
+  generateBtn.disabled = true;
+  setStatus("Generating PR description...");
+  outputText.textContent = "Working on it...";
 
   try {
-    const response = await fetch(CHAT_API_URL, {
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ messages }),
+      body: JSON.stringify({ diff, context }),
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Failed to get a reply");
+      throw new Error(data.error || "Request failed");
     }
 
-    const reply = data.reply || "No reply returned.";
-    messages.push({ role: "assistant", content: reply });
-    renderMessage("assistant", reply);
+    outputText.textContent = data.description || "No output returned.";
+    setStatus("PR description generated successfully.");
   } catch (error) {
-    renderMessage("assistant", `Error: ${error.message}`);
+    outputText.textContent = "Unable to generate description right now.";
+    setStatus(`Error: ${error.message}`, true);
   } finally {
-    sendBtn.disabled = false;
-    messageInput.focus();
+    generateBtn.disabled = false;
   }
 }
 
-// Event Listeners
-sendBtn.addEventListener("click", sendMessage);
+function clearAll() {
+  diffInput.value = "";
+  contextInput.value = "";
+  outputText.textContent = "Your generated PR description appears here.";
+  setStatus("");
+  diffInput.focus();
+}
 
-messageInput.addEventListener("keypress", (e) => {
-  if (e.key === "Enter") {
-    sendMessage();
+async function copyOutput() {
+  const text = outputText.textContent.trim();
+  if (!text || text === "Your generated PR description appears here.") {
+    setStatus("Generate content before copying.", true);
+    return;
   }
-});
+
+  try {
+    await navigator.clipboard.writeText(text);
+    setStatus("Copied to clipboard.");
+  } catch (error) {
+    setStatus("Clipboard copy failed. Please copy manually.", true);
+  }
+}
+
+generateBtn.addEventListener("click", generateDescription);
+clearBtn.addEventListener("click", clearAll);
+copyBtn.addEventListener("click", copyOutput);
